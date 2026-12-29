@@ -1,6 +1,17 @@
 import django_filters as df
+from rest_framework.filters import OrderingFilter
 
 from .models import Product, ProductStock
+
+
+class StableOrderingFilter(OrderingFilter):
+    """Appends `pk` as a tie-breaker. Without it, rows that tie on the
+    requested field (e.g. most products have `ratings_count` 0) have no
+    defined order, so they can be skipped or repeated between pages."""
+
+    def filter_queryset(self, request, queryset, view):
+        ordering = self.get_ordering(request, queryset, view) or queryset.model._meta.ordering
+        return queryset.order_by(*ordering, "pk")
 
 
 class ProductStockFilter(df.FilterSet):

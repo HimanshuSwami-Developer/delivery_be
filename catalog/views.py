@@ -12,7 +12,7 @@ from core.helper.cloudinary_service import upload_image as cloudinary_upload_ima
 from core.mixins import ReadAfterWriteMixin
 from core.permissions import IsAdminRole, IsAdminRoleOrReadOnly, IsOwnerOrAdmin
 
-from .filters import ProductFilter, ProductStockFilter
+from .filters import ProductFilter, ProductStockFilter, StableOrderingFilter
 from .models import Category, GstRate, Product, ProductImage, ProductReview, ProductStock, Subcategory
 from .serializers import (
     CategorySerializer,
@@ -128,7 +128,7 @@ class ProductViewSet(ReadAfterWriteMixin, viewsets.ModelViewSet):
 
     queryset = Product.objects.select_related("category", "subcategory", "gst_rate").prefetch_related("images", "reviews")
     permission_classes = [IsAdminRoleOrReadOnly]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, StableOrderingFilter]
     filterset_class = ProductFilter
     search_fields = ["name", "brand", "sku"]
     ordering_fields = ["price", "ratings_count", "name", "created_at"]
@@ -269,7 +269,7 @@ class ProductStockViewSet(viewsets.ModelViewSet):
 
     serializer_class = ProductStockSerializer
     permission_classes = [IsAdminRole]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, StableOrderingFilter]
     filterset_class = ProductStockFilter
     search_fields = ["product__name", "product__sku", "product__brand"]
     ordering_fields = ["on_hand", "reorder_level", "updated_at", "product__name"]
