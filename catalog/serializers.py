@@ -12,18 +12,24 @@ class SubcategorySerializer(serializers.ModelSerializer):
 
 class CategorySerializer(serializers.ModelSerializer):
     subs = serializers.SerializerMethodField()
+    # {subcategory name: image_url}, only for subcategories that have a photo.
+    # Separate from `subs` so already-released apps keep getting plain names.
+    sub_images = serializers.SerializerMethodField()
     product_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Category
         fields = [
             "id", "key", "name", "image_url", "order",
-            "subs", "product_count", "created_at", "updated_at",
+            "subs", "sub_images", "product_count", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def get_subs(self, obj):
         return list(obj.subcategories.values_list("name", flat=True))
+
+    def get_sub_images(self, obj):
+        return {s.name: s.image_url for s in obj.subcategories.all() if s.image_url}
 
     def get_product_count(self, obj):
         return obj.products.count()
