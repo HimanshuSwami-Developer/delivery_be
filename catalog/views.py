@@ -206,7 +206,7 @@ class ProductViewSet(ReadAfterWriteMixin, viewsets.ModelViewSet):
             return Response({"detail": "No file provided."}, status=status.HTTP_400_BAD_REQUEST)
         product.main_image_url = cloudinary_upload_image(file)
         product.save(update_fields=["main_image_url", "updated_at"])
-        return Response(ProductDetailSerializer(product).data)
+        return Response(ProductDetailSerializer(product, context=self.get_serializer_context()).data)
 
 
 @extend_schema(tags=["Catalog - Products"])

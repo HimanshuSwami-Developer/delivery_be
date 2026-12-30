@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from core.permissions import IsAdminRole
+
 from .models import Category, GstRate, Product, ProductImage, ProductReview, ProductStock, Subcategory
 
 
@@ -108,6 +110,15 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = ProductListSerializer.Meta.fields + [
             "description", "hsn_code", "cost_price", "margin_pct", "images", "reviews",
         ]
+
+    def to_representation(self, instance):
+        """What we pay and earn is for admins only; this endpoint is public."""
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is None or not IsAdminRole().has_permission(request, None):
+            data.pop("cost_price", None)
+            data.pop("margin_pct", None)
+        return data
 
 
 class ProductWriteSerializer(serializers.ModelSerializer):
